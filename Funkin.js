@@ -18929,11 +18929,11 @@ PlayState.prototype = $extend(MusicBeatState.prototype,{
 		}
 		if(PlayerSettings.player1.controls._reset.check()) {
 			this.health = 0;
-			haxe_Log.trace("RESET = True",{ fileName : "source/PlayState.hx", lineNumber : 1458, className : "PlayState", methodName : "update"});
+			haxe_Log.trace("RESET = True",{ fileName : "source/PlayState.hx", lineNumber : 1366, className : "PlayState", methodName : "update"});
 		}
 		if(PlayerSettings.player1.controls._cheat.check()) {
 			this.health += 1;
-			haxe_Log.trace("User is cheating!",{ fileName : "source/PlayState.hx", lineNumber : 1465, className : "PlayState", methodName : "update"});
+			haxe_Log.trace("User is cheating!",{ fileName : "source/PlayState.hx", lineNumber : 1372, className : "PlayState", methodName : "update"});
 		}
 		if(this.health <= 0) {
 			this.boyfriend.stunned = true;
@@ -19006,11 +19006,14 @@ PlayState.prototype = $extend(MusicBeatState.prototype,{
 						break;
 					}
 					_gthis.dad.holdTimer = 0;
-					_gthis.cpuStrums.forEach(function(spr) {
-						if(Math.abs(daNote.noteData) == spr.ID) {
-							spr.animation.play("confirm",true);
-						}
-					});
+					var isHoldEnd = daNote.animation != null && daNote.animation._curAnim != null && StringTools.endsWith(daNote.animation._curAnim.name,"end");
+					if(!isHoldEnd) {
+						_gthis.cpuStrums.forEach(function(spr) {
+							if(Math.abs(daNote.noteData) == spr.ID) {
+								spr.animation.play("confirm",true);
+							}
+						});
+					}
 					if(PlayState.SONG.needsVoices) {
 						_gthis.vocals.set_volume(1);
 					}
@@ -19096,8 +19099,8 @@ PlayState.prototype = $extend(MusicBeatState.prototype,{
 				if(PlayState.storyDifficulty == 2) {
 					difficulty = "-hard";
 				}
-				haxe_Log.trace("LOADING NEXT SONG",{ fileName : "source/PlayState.hx", lineNumber : 1683, className : "PlayState", methodName : "endSong"});
-				haxe_Log.trace(PlayState.storyPlaylist[0].toLowerCase() + difficulty,{ fileName : "source/PlayState.hx", lineNumber : 1684, className : "PlayState", methodName : "endSong"});
+				haxe_Log.trace("LOADING NEXT SONG",{ fileName : "source/PlayState.hx", lineNumber : 1586, className : "PlayState", methodName : "endSong"});
+				haxe_Log.trace(PlayState.storyPlaylist[0].toLowerCase() + difficulty,{ fileName : "source/PlayState.hx", lineNumber : 1587, className : "PlayState", methodName : "endSong"});
 				if(PlayState.SONG.song.toLowerCase() == "eggnog") {
 					var blackShit = new flixel_FlxSprite(-flixel_FlxG.width * flixel_FlxG.camera.zoom,-flixel_FlxG.height * flixel_FlxG.camera.zoom).makeGraphic(flixel_FlxG.width * 3,flixel_FlxG.height * 3,-16777216);
 					blackShit.scrollFactor.set();
@@ -19117,7 +19120,7 @@ PlayState.prototype = $extend(MusicBeatState.prototype,{
 				}
 			}
 		} else {
-			haxe_Log.trace("WENT BACK TO FREEPLAY??",{ fileName : "source/PlayState.hx", lineNumber : 1709, className : "PlayState", methodName : "endSong"});
+			haxe_Log.trace("WENT BACK TO FREEPLAY??",{ fileName : "source/PlayState.hx", lineNumber : 1612, className : "PlayState", methodName : "endSong"});
 			var nextState = new FreeplayState();
 			if(flixel_FlxG.game._state.switchTo(nextState)) {
 				flixel_FlxG.game._requestedState = nextState;
@@ -105174,7 +105177,7 @@ var lime_utils_AssetCache = function() {
 	this.audio = new haxe_ds_StringMap();
 	this.font = new haxe_ds_StringMap();
 	this.image = new haxe_ds_StringMap();
-	this.version = 126772;
+	this.version = 4645;
 };
 $hxClasses["lime.utils.AssetCache"] = lime_utils_AssetCache;
 lime_utils_AssetCache.__name__ = "lime.utils.AssetCache";
