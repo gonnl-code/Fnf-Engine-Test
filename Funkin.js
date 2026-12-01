@@ -18850,7 +18850,6 @@ PlayState.prototype = $extend(MusicBeatState.prototype,{
 			}
 		}
 		if(this.generatedMusic && PlayState.SONG.notes[this.curStep / 16 | 0] != null) {
-			var tmp = this.curBeat % 4 == 0;
 			if(this.camFollow.x != this.dad.getMidpoint().x + 150 && !PlayState.SONG.notes[this.curStep / 16 | 0].mustHitSection) {
 				this.camFollow.setPosition(this.dad.getMidpoint().x + 150,this.dad.getMidpoint().y - 100);
 				switch(this.dad.curCharacter) {
@@ -18916,8 +18915,6 @@ PlayState.prototype = $extend(MusicBeatState.prototype,{
 			case 112:
 				this.gfSpeed = 1;
 				break;
-			case 163:
-				break;
 			}
 		}
 		if(this.curSong == "Bopeebo") {
@@ -18929,11 +18926,11 @@ PlayState.prototype = $extend(MusicBeatState.prototype,{
 		}
 		if(PlayerSettings.player1.controls._reset.check()) {
 			this.health = 0;
-			haxe_Log.trace("RESET = True",{ fileName : "source/PlayState.hx", lineNumber : 1366, className : "PlayState", methodName : "update"});
+			haxe_Log.trace("RESET = True",{ fileName : "source/PlayState.hx", lineNumber : 1343, className : "PlayState", methodName : "update"});
 		}
 		if(PlayerSettings.player1.controls._cheat.check()) {
 			this.health += 1;
-			haxe_Log.trace("User is cheating!",{ fileName : "source/PlayState.hx", lineNumber : 1372, className : "PlayState", methodName : "update"});
+			haxe_Log.trace("User is cheating!",{ fileName : "source/PlayState.hx", lineNumber : 1349, className : "PlayState", methodName : "update"});
 		}
 		if(this.health <= 0) {
 			this.boyfriend.stunned = true;
@@ -18966,6 +18963,7 @@ PlayState.prototype = $extend(MusicBeatState.prototype,{
 			}
 		}
 		if(this.generatedMusic) {
+			var strumCenter = this.strumLine.y + Note.swagWidth / 2;
 			this.notes.forEachAlive(function(daNote) {
 				if(daNote.y > flixel_FlxG.height) {
 					daNote.set_active(false);
@@ -18975,11 +18973,13 @@ PlayState.prototype = $extend(MusicBeatState.prototype,{
 					daNote.set_active(true);
 				}
 				daNote.set_y(_gthis.strumLine.y - (Conductor.songPosition - daNote.strumTime) * (0.45 * flixel_math_FlxMath.roundDecimal(PlayState.SONG.speed,2)));
-				if(daNote.isSustainNote && daNote.y + daNote.offset.y <= _gthis.strumLine.y + Note.swagWidth / 2 && (!daNote.mustPress || (daNote.wasGoodHit || daNote.prevNote.wasGoodHit && !daNote.canBeHit))) {
-					var swagRect = new flixel_math_FlxRect(0,_gthis.strumLine.y + Note.swagWidth / 2 - daNote.y,daNote.get_width() * 2,daNote.get_height() * 2);
-					swagRect.y /= daNote.scale.y;
-					swagRect.height -= swagRect.y;
-					daNote.set_clipRect(swagRect);
+				var shouldClipSustain = daNote.isSustainNote && daNote.y + daNote.offset.y <= strumCenter && (!daNote.mustPress || (daNote.wasGoodHit || daNote.prevNote != null && daNote.prevNote.wasGoodHit && !daNote.canBeHit));
+				if(shouldClipSustain) {
+					var scaleY = daNote.scale.y != 0 ? daNote.scale.y : 1;
+					var clippedTop = Math.max(0,(strumCenter - daNote.y) / scaleY);
+					var totalUnscaledHeight = daNote.get_height() / scaleY;
+					var remainingHeight = Math.max(0,totalUnscaledHeight - clippedTop);
+					daNote.set_clipRect(new flixel_math_FlxRect(0,clippedTop,daNote.get_width() / (daNote.scale.x != 0 ? daNote.scale.x : 1),remainingHeight));
 				}
 				if(!daNote.mustPress && daNote.wasGoodHit) {
 					if(PlayState.SONG.song != "Tutorial") {
@@ -19017,12 +19017,11 @@ PlayState.prototype = $extend(MusicBeatState.prototype,{
 					if(PlayState.SONG.needsVoices) {
 						_gthis.vocals.set_volume(1);
 					}
-					if(PlayState.SONG.needsVoices) {
-						_gthis.vocals.set_volume(1);
+					if(!daNote.isSustainNote || daNote.y + daNote.get_height() <= strumCenter) {
+						daNote.kill();
+						_gthis.notes.remove(daNote,true);
+						daNote.destroy();
 					}
-					daNote.kill();
-					_gthis.notes.remove(daNote,true);
-					daNote.destroy();
 				}
 				if(daNote.y < -daNote.get_height()) {
 					if(daNote.isSustainNote && daNote.wasGoodHit) {
@@ -19099,8 +19098,8 @@ PlayState.prototype = $extend(MusicBeatState.prototype,{
 				if(PlayState.storyDifficulty == 2) {
 					difficulty = "-hard";
 				}
-				haxe_Log.trace("LOADING NEXT SONG",{ fileName : "source/PlayState.hx", lineNumber : 1586, className : "PlayState", methodName : "endSong"});
-				haxe_Log.trace(PlayState.storyPlaylist[0].toLowerCase() + difficulty,{ fileName : "source/PlayState.hx", lineNumber : 1587, className : "PlayState", methodName : "endSong"});
+				haxe_Log.trace("LOADING NEXT SONG",{ fileName : "source/PlayState.hx", lineNumber : 1570, className : "PlayState", methodName : "endSong"});
+				haxe_Log.trace(PlayState.storyPlaylist[0].toLowerCase() + difficulty,{ fileName : "source/PlayState.hx", lineNumber : 1571, className : "PlayState", methodName : "endSong"});
 				if(PlayState.SONG.song.toLowerCase() == "eggnog") {
 					var blackShit = new flixel_FlxSprite(-flixel_FlxG.width * flixel_FlxG.camera.zoom,-flixel_FlxG.height * flixel_FlxG.camera.zoom).makeGraphic(flixel_FlxG.width * 3,flixel_FlxG.height * 3,-16777216);
 					blackShit.scrollFactor.set();
@@ -19120,7 +19119,7 @@ PlayState.prototype = $extend(MusicBeatState.prototype,{
 				}
 			}
 		} else {
-			haxe_Log.trace("WENT BACK TO FREEPLAY??",{ fileName : "source/PlayState.hx", lineNumber : 1612, className : "PlayState", methodName : "endSong"});
+			haxe_Log.trace("WENT BACK TO FREEPLAY??",{ fileName : "source/PlayState.hx", lineNumber : 1596, className : "PlayState", methodName : "endSong"});
 			var nextState = new FreeplayState();
 			if(flixel_FlxG.game._state.switchTo(nextState)) {
 				flixel_FlxG.game._requestedState = nextState;
@@ -19642,7 +19641,6 @@ PlayState.prototype = $extend(MusicBeatState.prototype,{
 				this.resyncVocals();
 			}
 		}
-		var tmp = this.dad.curCharacter == "spooky" && this.curStep % 4 == 2;
 	}
 	,lightningStrikeBeat: null
 	,lightningOffset: null
@@ -105177,7 +105175,7 @@ var lime_utils_AssetCache = function() {
 	this.audio = new haxe_ds_StringMap();
 	this.font = new haxe_ds_StringMap();
 	this.image = new haxe_ds_StringMap();
-	this.version = 4645;
+	this.version = 423525;
 };
 $hxClasses["lime.utils.AssetCache"] = lime_utils_AssetCache;
 lime_utils_AssetCache.__name__ = "lime.utils.AssetCache";
